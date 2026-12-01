@@ -1,135 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Device Info</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>DeviceScope | Device Diagnostics</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:#eef3ff;font:16px system-ui,Arial,sans-serif}
-main{max-width:760px;margin:auto;padding:22px}
-h1{font-size:28px;margin-bottom:6px}
-.note{color:#b9c7df;line-height:1.5}
-.card{background:#1b2940;border:1px solid #344761;border-radius:14px;padding:16px;margin:16px 0}
-h2{font-size:19px;margin:0 0 12px}
-button{background:#4f8cff;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:650;margin:5px 5px 5px 0}
-button.secondary{background:#42536d}
-video,canvas{width:100%;max-height:340px;object-fit:cover;background:#080d16;border-radius:10px;margin-top:10px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d9e6ff;margin:0;font:14px/1.6 ui-monospace,monospace}
-a{color:#9fc2ff}
-.small{font-size:13px;color:#aebbd0}
-.hidden{display:none}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131c31;--panel2:#192640;--line:#293958;--txt:#edf3ff;--muted:#a8b7d1;--blue:#77a7ff;--cyan:#64e0d0;--green:#69d6a4;--amber:#ffca75;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#1c3153 0,transparent 40%),var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#6c9cff,#5be0d0);display:grid;place-items:center;color:#071322;font-size:23px;font-weight:900}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800}.top h1{font-size:25px;line-height:1.15;margin:2px 0}.sub{color:var(--muted);font-size:13px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}
+.hero{background:linear-gradient(115deg,#1d3760,#172e43 70%,#183b47);border:1px solid #385477;border-radius:22px;padding:22px;margin-bottom:18px}.hero h2{font-size:23px;margin:0 0 6px}.hero p{color:#c3d4ed;margin:0;max-width:720px}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.card.full{grid-column:1/-1}.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.head h3{font-size:16px;margin:0}.ico{font-size:20px;margin-right:7px}.status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:999px}.status.ok{color:var(--green);border-color:#326b5a}.status.warn{color:var(--amber);border-color:#705b34}
+button{border:0;border-radius:11px;background:linear-gradient(135deg,#7ba7ff,#5b8df2);color:#071326;padding:10px 14px;font-weight:750;font-size:13px;cursor:pointer}button.alt{background:#293b59;color:#eaf1ff;border:1px solid #405577}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.kpi{background:#0f192b;border:1px solid #293958;border-radius:13px;padding:12px;min-width:0}.kpi small{display:block;color:var(--muted);font-size:11px}.kpi strong{display:block;font-size:19px;overflow-wrap:anywhere;margin-top:4px}
+.rows{display:grid;grid-template-columns:minmax(110px, .8fr) minmax(0,1.5fr);gap:8px 12px;font-size:13px}.rows div:nth-child(odd){color:var(--muted)}.rows div:nth-child(even){overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,SFMono-Regular,monospace;color:#cfddf5;background:#0c1526;border:1px solid #253652;padding:12px;border-radius:12px;max-height:260px;overflow:auto}
+video,canvas{display:block;width:100%;max-height:360px;background:#050a13;border:1px solid var(--line);border-radius:13px;margin-top:12px;object-fit:contain}canvas{background:#050a13}
+.note{font-size:12px;color:var(--muted);margin-top:12px}.notice{background:#352b19;border:1px solid #69542d;color:#ffdda2;padding:12px 14px;border-radius:13px;font-size:13px;margin:14px 0}.good{background:#102c29;border-color:#285d53;color:#b5f4dd}
+.meter{height:9px;background:#263653;border-radius:99px;overflow:hidden;margin:10px 0}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5fe0c7,#78a8ff);border-radius:99px;transition:width .3s}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
+@media(max-width:650px){.wrap{padding:17px 12px 35px}.grid{grid-template-columns:1fr}.card.full{grid-column:auto}.top{align-items:flex-start}.pill{white-space:normal}.hero{padding:18px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi strong{font-size:16px}}
 </style>
 </head>
 <body>
-<main>
-<h1>My Device Information</h1>
-<p class="note">A permission-based device check. Nothing on this page is uploaded or sent to a server. Camera and location are accessed only after you press their buttons and approve the browser prompt.</p>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">◈</div><div><div class="eyebrow">DEVICE DIAGNOSTICS</div><h1>DeviceScope</h1><div class="sub">Your browser-accessible device overview</div></div></div>
+ <div class="pill" id="secureBadge">Checking connection…</div>
+</header>
 
+<section class="hero">
+ <h2>Know your device better.</h2>
+ <p>Check available device details, test camera and location permissions, and create a report. You stay in control: nothing is uploaded by this page.</p>
+ <div class="hero-actions">
+  <button id="scanBtn">↻ Refresh device scan</button>
+  <button class="alt" id="reportBtn">↓ Download report</button>
+ </div>
+</section>
+
+<div class="notice" id="httpsNotice">Camera and location usually require this page to be hosted on HTTPS (for example, GitHub Pages). Open the published HTTPS link, not the downloaded file.</div>
+
+<div class="grid">
 <section class="card">
-<h2>📷 Camera</h2>
-<button id="startCamera">Start camera</button>
-<button id="capture" class="secondary" disabled>Capture photo</button>
-<button id="stopCamera" class="secondary" disabled>Stop camera</button>
-<video id="video" autoplay playsinline muted></video>
-<canvas id="photo" class="hidden"></canvas>
-<p id="cameraStatus" class="small">Camera is off.</p>
+ <div class="head"><h3><span class="ico">🔋</span>Battery</h3><span class="status" id="batteryStatus">Checking</span></div>
+ <div class="kpis"><div class="kpi"><small>Level</small><strong id="batLevel">—</strong></div><div class="kpi"><small>Power</small><strong id="batPower">—</strong></div><div class="kpi"><small>Charging</small><strong id="batCharge">—</strong></div></div>
+ <div class="meter"><span id="batMeter"></span></div>
+ <div class="note" id="batteryNote">Battery API support varies by browser and operating system.</div>
 </section>
 
 <section class="card">
-<h2>📍 Location</h2>
-<button id="getLocation">Allow and get location</button>
-<pre id="location">Not requested.</pre>
+ <div class="head"><h3><span class="ico">📱</span>Device overview</h3><span class="status" id="deviceStatus">Available</span></div>
+ <div class="rows" id="deviceRows"></div>
 </section>
 
 <section class="card">
-<h2>🔋 Battery</h2>
-<button id="getBattery">Check battery</button>
-<pre id="battery">Not checked. Battery information may not be supported by this browser.</pre>
+ <div class="head"><h3><span class="ico">📍</span>Location</h3><span class="status" id="locationStatus">Not requested</span></div>
+ <div class="rows" id="locationRows"><div>Coordinates</div><div>Not requested</div><div>Accuracy</div><div>—</div><div>Timestamp</div><div>—</div></div>
+ <div class="actions"><button id="locBtn">Allow location</button></div>
+ <div class="note">Your browser will ask permission. Location is displayed here only.</div>
 </section>
 
 <section class="card">
-<h2>📱 Browser-accessible device information</h2>
-<button id="getDevice">Refresh device information</button>
-<pre id="device">Press refresh to view information.</pre>
+ <div class="head"><h3><span class="ico">🌐</span>Network & browser</h3><span class="status">Browser data</span></div>
+ <div class="rows" id="networkRows"></div>
 </section>
 
-<p class="small">Note: Web browsers deliberately hide sensitive identifiers such as IMEI, SIM details, phone number and hardware serial number. Availability of battery and network details varies by browser. Use HTTPS (GitHub Pages provides it) for camera and location permissions.</p>
-</main>
+<section class="card full">
+ <div class="head"><h3><span class="ico">📷</span>Camera test</h3><span class="status" id="cameraStatus">Off</span></div>
+ <p class="sub">Start the camera only when you want to test it. Captures remain in this page unless you choose to download them.</p>
+ <div class="actions"><button id="cameraBtn">Start camera</button><button class="alt" id="captureBtn" disabled>Capture photo</button><button class="alt" id="stopBtn" disabled>Stop camera</button><button class="alt" id="savePhotoBtn" disabled>Download photo</button></div>
+ <video id="video" autoplay playsinline muted class="hidden"></video><canvas id="canvas" class="hidden"></canvas>
+ <div class="note" id="cameraNote">Camera permission has not been requested.</div>
+</section>
+
+<section class="card full">
+ <div class="head"><h3><span class="ico">🧩</span>Browser capabilities</h3><span class="status" id="capStatus">Checking</span></div>
+ <div class="rows" id="capRows"></div>
+</section>
+
+<section class="card full">
+ <div class="head"><h3><span class="ico">🛡️</span>Privacy & limitations</h3></div>
+ <p class="sub">This page cannot read IMEI, SIM identifiers, phone number, private messages, contacts, installed-app lists, or hardware serial numbers. Browsers intentionally restrict these. Some features (especially battery and network details) are unavailable on certain phones/browsers.</p>
+ <p class="sub">No data is transmitted to a server by this website. The downloaded report is created locally on your device.</p>
+</section>
+</div>
+<footer>DeviceScope · Runs in your browser · No account or upload required</footer>
+</div>
 <script>
 const $ = id => document.getElementById(id);
-let stream = null;
-
-$('startCamera').addEventListener('click', async () => {
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is not supported. Open this page over HTTPS in a modern browser.');
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    $('video').srcObject = stream;
-    $('capture').disabled = false;
-    $('stopCamera').disabled = false;
-    $('cameraStatus').textContent = 'Camera is active. Preview is shown only on this page.';
-  } catch (e) {
-    $('cameraStatus').textContent = 'Camera unavailable: ' + e.message;
-  }
+let batteryObj=null, cameraStream=null, lastPhoto=null, reportData={};
+const setStatus=(id,text,kind='')=>{$(id).textContent=text;$(id).className='status '+kind};
+const val=x=>(x===undefined||x===null||x===''?'Not exposed':String(x));
+function rowHTML(pairs){return pairs.map(([k,v])=>`<div>${escapeHTML(k)}</div><div>${escapeHTML(val(v))}</div>`).join('')}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scan(){
+ const n=navigator,s=screen,ua=n.userAgent;
+ const device=[
+ ['Platform',n.userAgentData?.platform||n.platform],
+ ['Browser identification',ua],
+ ['Language',n.language],
+ ['Languages',(n.languages||[]).join(', ')],
+ ['Screen size',`${s.width} × ${s.height}`],
+ ['Available screen',`${s.availWidth} × ${s.availHeight}`],
+ ['Pixel ratio',window.devicePixelRatio],
+ ['Touch points',n.maxTouchPoints],
+ ['CPU threads estimate',n.hardwareConcurrency],
+ ['Device memory estimate',n.deviceMemory?`${n.deviceMemory} GB`:'Not exposed']
+ ];
+ $('deviceRows').innerHTML=rowHTML(device);
+ const c=n.connection||n.mozConnection||n.webkitConnection;
+ const network=[
+ ['Online',n.onLine?'Yes':'No'],
+ ['Connection type',c?.type],
+ ['Effective connection',c?.effectiveType],
+ ['Downlink estimate',c?.downlink?`${c.downlink} Mbps`:null],
+ ['Round-trip estimate',c?.rtt?`${c.rtt} ms`:null],
+ ['Data saver',c?.saveData===undefined?null:(c.saveData?'On':'Off')],
+ ['Cookies enabled',n.cookieEnabled?'Yes':'No'],
+ ['Do Not Track',n.doNotTrack]
+ ];
+ $('networkRows').innerHTML=rowHTML(network);
+ const caps=[
+ ['Secure context',window.isSecureContext?'Yes':'No'],
+ ['Camera API',!!(n.mediaDevices&&n.mediaDevices.getUserMedia)?'Supported':'Unavailable'],
+ ['Geolocation API',!!n.geolocation?'Supported':'Unavailable'],
+ ['Battery API',!!n.getBattery?'Supported':'Unavailable'],
+ ['Vibration API',!!n.vibrate?'Supported':'Unavailable'],
+ ['Clipboard API',!!(n.clipboard&&n.clipboard.writeText)?'Supported':'Unavailable'],
+ ['Device orientation',('DeviceOrientationEvent' in window)?'Supported':'Unavailable']
+ ];
+ $('capRows').innerHTML=rowHTML(caps);
+ setStatus('capStatus','Capability check complete','ok');
+ $('secureBadge').textContent=window.isSecureContext?'Secure context ✓':'Not secure — use HTTPS';
+ $('httpsNotice').className=window.isSecureContext?'notice good':'notice';
+ $('httpsNotice').textContent=window.isSecureContext?'Secure page detected. Camera and location can request browser permission.':'Camera and location usually require HTTPS. Publish this page with GitHub Pages and open its https:// link.';
+ reportData={capturedAt:new Date().toISOString(),device:Object.fromEntries(device),network:Object.fromEntries(network),capabilities:Object.fromEntries(caps)};
+}
+async function getBattery(){
+ if(!navigator.getBattery){setStatus('batteryStatus','Not supported','warn');$('batteryNote').textContent='This browser/phone does not expose battery information to websites.';return}
+ try{
+  batteryObj=await navigator.getBattery();
+  const update=()=>{
+   const pct=Math.round(batteryObj.level*100);
+   $('batLevel').textContent=pct+'%';$('batPower').textContent=batteryObj.charging?'Charging':'On battery';$('batCharge').textContent=batteryObj.charging?'Yes':'No';
+   $('batMeter').style.width=pct+'%';setStatus('batteryStatus','Live status','ok');
+   $('batteryNote').textContent='Updates when the browser provides a battery status change.';
+   reportData.battery={level:pct+'%',charging:batteryObj.charging};
+  };
+  update();batteryObj.addEventListener('levelchange',update);batteryObj.addEventListener('chargingchange',update);
+ }catch(e){setStatus('batteryStatus','Unavailable','warn');$('batteryNote').textContent=e.message}
+}
+$('locBtn').addEventListener('click',()=>{
+ if(!navigator.geolocation){setStatus('locationStatus','Not supported','warn');return}
+ setStatus('locationStatus','Waiting for permission…');
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const c=pos.coords, pairs=[['Coordinates',`${c.latitude}, ${c.longitude}`],['Accuracy',`${Math.round(c.accuracy)} metres`],['Altitude',c.altitude==null?null:`${c.altitude} m`],['Speed',c.speed==null?null:`${c.speed} m/s`],['Timestamp',new Date(pos.timestamp).toLocaleString()]];
+  $('locationRows').innerHTML=rowHTML(pairs);setStatus('locationStatus','Location received','ok');
+  reportData.location=Object.fromEntries(pairs);
+ },err=>{setStatus('locationStatus','Permission/error','warn');$('locationRows').innerHTML=rowHTML([['Result',err.message],['Coordinates','Not available']]);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 });
-
-$('capture').addEventListener('click', () => {
-  const v = $('video'), c = $('photo');
-  if (!v.videoWidth) return;
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
-  c.classList.remove('hidden');
-  $('cameraStatus').textContent = 'Photo captured in this page. It has not been uploaded.';
+$('cameraBtn').addEventListener('click',async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera API unavailable. Open the HTTPS GitHub Pages link in a modern browser.');
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  $('video').srcObject=cameraStream;$('video').classList.remove('hidden');
+  $('captureBtn').disabled=false;$('stopBtn').disabled=false;setStatus('cameraStatus','Camera active','ok');
+  $('cameraNote').textContent='Camera preview is active. Press Capture photo to take a still image.';
+ }catch(e){setStatus('cameraStatus','Could not start','warn');$('cameraNote').textContent=e.name+': '+e.message}
 });
-
-$('stopCamera').addEventListener('click', () => {
-  if (stream) stream.getTracks().forEach(track => track.stop());
-  stream = null; $('video').srcObject = null;
-  $('capture').disabled = true; $('stopCamera').disabled = true;
-  $('cameraStatus').textContent = 'Camera stopped.';
+$('captureBtn').addEventListener('click',()=>{
+ const v=$('video'),c=$('canvas');if(!v.videoWidth)return;
+ c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ c.classList.remove('hidden');lastPhoto=c.toDataURL('image/jpeg',.9);$('savePhotoBtn').disabled=false;
+ $('cameraNote').textContent='Photo captured locally. Choose Download photo if you want to save it.';
 });
-
-$('getLocation').addEventListener('click', () => {
-  const out = $('location');
-  if (!navigator.geolocation) { out.textContent = 'Geolocation is not supported by this browser.'; return; }
-  out.textContent = 'Waiting for permission/location…';
-  navigator.geolocation.getCurrentPosition(
-    p => { out.textContent = `Latitude: ${p.coords.latitude}\nLongitude: ${p.coords.longitude}\nAccuracy: ${Math.round(p.coords.accuracy)} metres\nTimestamp: ${new Date(p.timestamp).toLocaleString()}`; },
-    e => { out.textContent = 'Location unavailable: ' + e.message; },
-    {enableHighAccuracy:true, timeout:15000, maximumAge:0}
-  );
+$('savePhotoBtn').addEventListener('click',()=>{if(!lastPhoto)return;const a=document.createElement('a');a.href=lastPhoto;a.download='devicescope-photo.jpg';a.click()});
+function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('video').srcObject=null;$('video').classList.add('hidden');$('captureBtn').disabled=true;$('stopBtn').disabled=true;setStatus('cameraStatus','Off');$('cameraNote').textContent='Camera stopped.'}
+$('stopBtn').addEventListener('click',stopCamera);
+$('scanBtn').addEventListener('click',()=>{scan();getBattery()});
+$('reportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(reportData,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='devicescope-report.json';a.click();URL.revokeObjectURL(url);
 });
-
-$('getBattery').addEventListener('click', async () => {
-  const out = $('battery');
-  if (!navigator.getBattery) { out.textContent = 'Battery Status API is not supported by this browser.'; return; }
-  try {
-    const b = await navigator.getBattery();
-    const show = () => { out.textContent = `Battery level: ${Math.round(b.level*100)}%\nCharging: ${b.charging ? 'Yes' : 'No'}\nCharging time: ${Number.isFinite(b.chargingTime) ? b.chargingTime + ' seconds' : 'Unavailable'}\nDischarging time: ${Number.isFinite(b.dischargingTime) ? b.dischargingTime + ' seconds' : 'Unavailable'}`; };
-    show(); b.addEventListener('levelchange', show); b.addEventListener('chargingchange', show);
-  } catch(e) { out.textContent = 'Could not read battery status: ' + e.message; }
-});
-
-$('getDevice').addEventListener('click', () => {
-  const n = navigator, s = screen;
-  const ua = n.userAgent;
-  $('device').textContent =
-`User agent: ${ua}
-Platform: ${n.userAgentData?.platform || n.platform || 'Not exposed'}
-Browser language: ${n.language}
-Languages: ${(n.languages || []).join(', ')}
-Cookies enabled: ${n.cookieEnabled}
-Online status: ${n.onLine ? 'Online' : 'Offline'}
-Connection type: ${n.connection?.effectiveType || n.connection?.type || 'Not exposed'}
-Downlink estimate: ${n.connection?.downlink ? n.connection.downlink + ' Mbps' : 'Not exposed'}
-Screen resolution: ${s.width} × ${s.height}
-Available screen: ${s.availWidth} × ${s.availHeight}
-Pixel ratio: ${window.devicePixelRatio}
-Touch points: ${n.maxTouchPoints ?? 'Not exposed'}
-Hardware concurrency: ${n.hardwareConcurrency ?? 'Not exposed'}
-Device memory: ${n.deviceMemory ? n.deviceMemory + ' GB (approx.)' : 'Not exposed'}`;
-});
+scan();getBattery();
+window.addEventListener('online',scan);window.addEventListener('offline',scan);
 </script>
 </body>
 </html>
