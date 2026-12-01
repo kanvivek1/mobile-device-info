@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Device Info</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#eef3ff;font:16px system-ui,Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:22px}
+h1{font-size:28px;margin-bottom:6px}
+.note{color:#b9c7df;line-height:1.5}
+.card{background:#1b2940;border:1px solid #344761;border-radius:14px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px}
+button{background:#4f8cff;color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:650;margin:5px 5px 5px 0}
+button.secondary{background:#42536d}
+video,canvas{width:100%;max-height:340px;object-fit:cover;background:#080d16;border-radius:10px;margin-top:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d9e6ff;margin:0;font:14px/1.6 ui-monospace,monospace}
+a{color:#9fc2ff}
+.small{font-size:13px;color:#aebbd0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>My Device Information</h1>
+<p class="note">A permission-based device check. Nothing on this page is uploaded or sent to a server. Camera and location are accessed only after you press their buttons and approve the browser prompt.</p>
+
+<section class="card">
+<h2>📷 Camera</h2>
+<button id="startCamera">Start camera</button>
+<button id="capture" class="secondary" disabled>Capture photo</button>
+<button id="stopCamera" class="secondary" disabled>Stop camera</button>
+<video id="video" autoplay playsinline muted></video>
+<canvas id="photo" class="hidden"></canvas>
+<p id="cameraStatus" class="small">Camera is off.</p>
+</section>
+
+<section class="card">
+<h2>📍 Location</h2>
+<button id="getLocation">Allow and get location</button>
+<pre id="location">Not requested.</pre>
+</section>
+
+<section class="card">
+<h2>🔋 Battery</h2>
+<button id="getBattery">Check battery</button>
+<pre id="battery">Not checked. Battery information may not be supported by this browser.</pre>
+</section>
+
+<section class="card">
+<h2>📱 Browser-accessible device information</h2>
+<button id="getDevice">Refresh device information</button>
+<pre id="device">Press refresh to view information.</pre>
+</section>
+
+<p class="small">Note: Web browsers deliberately hide sensitive identifiers such as IMEI, SIM details, phone number and hardware serial number. Availability of battery and network details varies by browser. Use HTTPS (GitHub Pages provides it) for camera and location permissions.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let stream = null;
+
+$('startCamera').addEventListener('click', async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is not supported. Open this page over HTTPS in a modern browser.');
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    $('video').srcObject = stream;
+    $('capture').disabled = false;
+    $('stopCamera').disabled = false;
+    $('cameraStatus').textContent = 'Camera is active. Preview is shown only on this page.';
+  } catch (e) {
+    $('cameraStatus').textContent = 'Camera unavailable: ' + e.message;
+  }
+});
+
+$('capture').addEventListener('click', () => {
+  const v = $('video'), c = $('photo');
+  if (!v.videoWidth) return;
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  c.classList.remove('hidden');
+  $('cameraStatus').textContent = 'Photo captured in this page. It has not been uploaded.';
+});
+
+$('stopCamera').addEventListener('click', () => {
+  if (stream) stream.getTracks().forEach(track => track.stop());
+  stream = null; $('video').srcObject = null;
+  $('capture').disabled = true; $('stopCamera').disabled = true;
+  $('cameraStatus').textContent = 'Camera stopped.';
+});
+
+$('getLocation').addEventListener('click', () => {
+  const out = $('location');
+  if (!navigator.geolocation) { out.textContent = 'Geolocation is not supported by this browser.'; return; }
+  out.textContent = 'Waiting for permission/location…';
+  navigator.geolocation.getCurrentPosition(
+    p => { out.textContent = `Latitude: ${p.coords.latitude}\nLongitude: ${p.coords.longitude}\nAccuracy: ${Math.round(p.coords.accuracy)} metres\nTimestamp: ${new Date(p.timestamp).toLocaleString()}`; },
+    e => { out.textContent = 'Location unavailable: ' + e.message; },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:0}
+  );
+});
+
+$('getBattery').addEventListener('click', async () => {
+  const out = $('battery');
+  if (!navigator.getBattery) { out.textContent = 'Battery Status API is not supported by this browser.'; return; }
+  try {
+    const b = await navigator.getBattery();
+    const show = () => { out.textContent = `Battery level: ${Math.round(b.level*100)}%\nCharging: ${b.charging ? 'Yes' : 'No'}\nCharging time: ${Number.isFinite(b.chargingTime) ? b.chargingTime + ' seconds' : 'Unavailable'}\nDischarging time: ${Number.isFinite(b.dischargingTime) ? b.dischargingTime + ' seconds' : 'Unavailable'}`; };
+    show(); b.addEventListener('levelchange', show); b.addEventListener('chargingchange', show);
+  } catch(e) { out.textContent = 'Could not read battery status: ' + e.message; }
+});
+
+$('getDevice').addEventListener('click', () => {
+  const n = navigator, s = screen;
+  const ua = n.userAgent;
+  $('device').textContent =
+`User agent: ${ua}
+Platform: ${n.userAgentData?.platform || n.platform || 'Not exposed'}
+Browser language: ${n.language}
+Languages: ${(n.languages || []).join(', ')}
+Cookies enabled: ${n.cookieEnabled}
+Online status: ${n.onLine ? 'Online' : 'Offline'}
+Connection type: ${n.connection?.effectiveType || n.connection?.type || 'Not exposed'}
+Downlink estimate: ${n.connection?.downlink ? n.connection.downlink + ' Mbps' : 'Not exposed'}
+Screen resolution: ${s.width} × ${s.height}
+Available screen: ${s.availWidth} × ${s.availHeight}
+Pixel ratio: ${window.devicePixelRatio}
+Touch points: ${n.maxTouchPoints ?? 'Not exposed'}
+Hardware concurrency: ${n.hardwareConcurrency ?? 'Not exposed'}
+Device memory: ${n.deviceMemory ? n.deviceMemory + ' GB (approx.)' : 'Not exposed'}`;
+});
+</script>
+</body>
+</html>
